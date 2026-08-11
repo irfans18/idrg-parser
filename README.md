@@ -43,6 +43,11 @@ public/
   samples/
     mdc21.tsv
     mdc21_cleaned.tsv
+extension/            # Chrome MV3: copy PDC/AX clusters from INA Grouper
+  manifest.json
+  content/
+  shared/
+  icons/
 mdc21.tsv             # Repo sample (same as public sample)
 mdc21_cleaned.tsv     # Expected cleaned output
 netlify.toml          # Static publish: public/
@@ -62,6 +67,17 @@ python3 -m http.server 8080 --directory public
 Open the printed URL (e.g. `http://localhost:3000` or `:8080`).
 
 Because the sample loader uses `fetch`, open via a local server rather than `file://`.
+
+## Chrome extension (INA Grouper)
+
+Copies PDC/AX clusters from the casemix workshop UI as flattened TSV (no PTD), ready to paste into Excel or this web flattener.
+
+1. Open Chrome → **Extensions** → enable **Developer mode**
+2. **Load unpacked** → select the repo’s `extension/` folder
+3. Log in to [INA Grouper](https://inacbg.kemkes.go.id/inagrouper) and open a PDC or AX tab
+4. Use **Copy section** on a cluster header, or **Copy all** next to the active tab title
+
+The extension rides your browser session — it never stores passwords or cookies.
 
 ## Deploy (Netlify)
 

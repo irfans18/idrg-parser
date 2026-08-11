@@ -1,0 +1,42 @@
+/* Host rules only — button chrome lives in Shadow DOM */
+
+/* Keep tab title + copy-all on one row inside the same cell */
+.idrg-tab-host {
+  white-space: nowrap !important;
+}
+
+.idrg-tab-action {
+  display: inline-flex !important;
+  align-items: center;
+  margin: 0 !important;
+  padding: 0 !important;
+  vertical-align: middle;
+  line-height: 0;
+  cursor: default;
+  white-space: nowrap;
+}
+
+.idrg-tab-action > span[data-idrg-copy-all] {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 4px !important;
+  padding: 0 !important;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+/* Per-section copy control (never hosts copy-all) */
+td.idrg-copy-cell {
+  width: 1%;
+  white-space: nowrap;
+  vertical-align: middle;
+  text-align: center;
+  padding: 2px 6px !important;
+}
+
+td.idrg-copy-cell > span[data-idrg-copy] {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  vertical-align: middle;
+}
