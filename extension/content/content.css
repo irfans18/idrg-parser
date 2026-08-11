@@ -25,18 +25,16 @@
   vertical-align: middle;
 }
 
-/* Per-section copy control (never hosts copy-all) */
-td.idrg-copy-cell {
-  width: 1%;
-  white-space: nowrap;
-  vertical-align: middle;
-  text-align: center;
-  padding: 2px 6px !important;
+/* Per-section copy: inline before header title, same cell, no wrap */
+td.idrg-header-cell {
+  white-space: nowrap !important;
 }
 
-td.idrg-copy-cell > span[data-idrg-copy] {
+td.idrg-header-cell > span[data-idrg-copy] {
   display: inline-flex;
   align-items: center;
+  margin: 0 6px 0 0 !important;
+  padding: 0 !important;
   line-height: 0;
   vertical-align: middle;
 }

@@ -399,50 +399,51 @@
     });
   }
 
-  function cleanupLegacyInCellInjection(td) {
-    var legacyHosts = td.querySelectorAll(
-      "[data-idrg-copy], [data-idrg-copy-all]"
-    );
-    for (var i = 0; i < legacyHosts.length; i++) {
-      legacyHosts[i].remove();
-    }
-    td.classList.remove("idrg-header-cell");
-
+  function unwrapHeaderLabel(td) {
     var oldLabel = td.querySelector(".idrg-header-label");
-    if (oldLabel) {
-      while (oldLabel.firstChild) {
-        td.insertBefore(oldLabel.firstChild, oldLabel);
-      }
-      oldLabel.remove();
+    if (!oldLabel) return;
+    while (oldLabel.firstChild) {
+      td.insertBefore(oldLabel.firstChild, oldLabel);
     }
+    oldLabel.remove();
   }
 
-  function ensureCopyCell(headerTr) {
-    var copyTd = headerTr.querySelector("td.idrg-copy-cell");
-    if (!copyTd) {
-      copyTd = document.createElement("td");
-      copyTd.className = "idrg-copy-cell";
-      headerTr.appendChild(copyTd);
+  function removeLegacyCopyCells(headerTr) {
+    var cells = headerTr.querySelectorAll("td.idrg-copy-cell");
+    for (var i = 0; i < cells.length; i++) {
+      cells[i].remove();
     }
-    return copyTd;
   }
 
   function injectCopyControl(headerTd) {
     var headerTr = headerTd.closest("tr");
     if (!headerTr) return;
 
-    cleanupLegacyInCellInjection(headerTd);
+    removeLegacyCopyCells(headerTr);
+    unwrapHeaderLabel(headerTd);
+
+    var staleAll = headerTd.querySelector('[data-idrg-copy-all="1"]');
+    if (staleAll) staleAll.remove();
 
     var cluster = IdrgCluster.parsePdcCluster(headerTextFromCell(headerTd));
     if (!cluster) return;
 
-    var copyTd = ensureCopyCell(headerTr);
+    headerTd.classList.add("idrg-header-cell");
 
-    var staleAll = copyTd.querySelector('[data-idrg-copy-all="1"]');
-    if (staleAll) staleAll.remove();
+    var existing = headerTd.querySelector('[data-idrg-copy="1"]');
+    if (existing) {
+      // Keep the control before the title text.
+      if (headerTd.firstChild !== existing) {
+        headerTd.insertBefore(existing, headerTd.firstChild);
+      }
+      return;
+    }
 
-    if (!copyTd.querySelector('[data-idrg-copy="1"]')) {
-      copyTd.appendChild(createCopyHost(headerTd));
+    var host = createCopyHost(headerTd);
+    if (headerTd.firstChild) {
+      headerTd.insertBefore(host, headerTd.firstChild);
+    } else {
+      headerTd.appendChild(host);
     }
   }
 
