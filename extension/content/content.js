@@ -415,6 +415,30 @@
     }
   }
 
+  function findHeaderTitleTextNode(td) {
+    var child = td.firstChild;
+    while (child) {
+      if (child.nodeType === 3 && String(child.nodeValue || "").trim()) {
+        return child;
+      }
+      child = child.nextSibling;
+    }
+    return null;
+  }
+
+  function placeCopyHostAfterTitle(headerTd, host) {
+    var titleNode = findHeaderTitleTextNode(headerTd);
+    if (!titleNode) {
+      headerTd.appendChild(host);
+      return;
+    }
+    if (titleNode.nextSibling) {
+      headerTd.insertBefore(host, titleNode.nextSibling);
+    } else {
+      headerTd.appendChild(host);
+    }
+  }
+
   function injectCopyControl(headerTd) {
     var headerTr = headerTd.closest("tr");
     if (!headerTr) return;
@@ -432,19 +456,11 @@
 
     var existing = headerTd.querySelector('[data-idrg-copy="1"]');
     if (existing) {
-      // Keep the control before the title text.
-      if (headerTd.firstChild !== existing) {
-        headerTd.insertBefore(existing, headerTd.firstChild);
-      }
+      placeCopyHostAfterTitle(headerTd, existing);
       return;
     }
 
-    var host = createCopyHost(headerTd);
-    if (headerTd.firstChild) {
-      headerTd.insertBefore(host, headerTd.firstChild);
-    } else {
-      headerTd.appendChild(host);
-    }
+    placeCopyHostAfterTitle(headerTd, createCopyHost(headerTd));
   }
 
   function removeLegacyPanelToolbars() {
