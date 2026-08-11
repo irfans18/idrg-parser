@@ -503,6 +503,16 @@ textarea::placeholder {
   color: var(--ink-muted);
 }
 
+.foot a {
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.foot a:hover {
+  color: var(--ink);
+}
+
 @keyframes rise {
   from {
     opacity: 0;

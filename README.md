@@ -41,17 +41,22 @@ public/
   js/app.js           # UI wiring
   js/parser.js        # TSV flatten logic (ES module)
   samples/
-    mdc21.tsv
-    mdc21_cleaned.tsv
+  downloads/
+    idrg-pdc-ax-copier.zip   # Shareable extension installer (pack script)
 extension/            # Chrome MV3: copy PDC/AX clusters from INA Grouper
   manifest.json
-  background.js       # Toolbar click on/off toggle
+  background.js
   content/
   shared/
   icons/
-mdc21.tsv             # Repo sample (same as public sample)
-mdc21_cleaned.tsv     # Expected cleaned output
-netlify.toml          # Static publish: public/
+packaging/
+  extension-installer/  # Mac/Windows helpers bundled into the zip
+scripts/
+  update-extension-installer.sh  # Repack zip; optional --bump / --version
+  pack-extension.sh              # Alias → update-extension-installer.sh (repack only)
+mdc21.tsv
+mdc21_cleaned.tsv
+netlify.toml
 ```
 
 ## Local development
@@ -73,11 +78,35 @@ Because the sample loader uses `fetch`, open via a local server rather than `fil
 
 Copies PDC/AX clusters from the casemix workshop UI as flattened TSV (no PTD), ready to paste into Excel or this web flattener.
 
-1. Open Chrome → **Extensions** → enable **Developer mode**
-2. **Load unpacked** → select the repo’s `extension/` folder
-3. Log in to [INA Grouper](https://inacbg.kemkes.go.id/inagrouper) and open a PDC or AX tab
-4. Use **Copy section** on a cluster header, or **Copy all** next to the active tab title
-5. Click the extension icon in the toolbar to turn copy controls **Off** / **On** (badge shows `OFF` when disabled)
+Chrome blocks sideloaded `.crx` installs (`CRX_REQUIRED_PROOF_MISSING`). Share the **installer zip** instead (Load unpacked).
+
+### Share with others
+
+```bash
+# Repack installer zip (same version)
+./scripts/update-extension-installer.sh
+
+# Bump version, then pack
+./scripts/update-extension-installer.sh --bump patch   # 1.1.0 → 1.1.1
+./scripts/update-extension-installer.sh --bump minor
+./scripts/update-extension-installer.sh --bump major
+./scripts/update-extension-installer.sh --version 1.2.0
+```
+
+That writes `public/downloads/idrg-pdc-ax-copier.zip` (also linked from the web app footer after deploy). Send that zip, or the Netlify download URL.
+
+Recipients:
+
+1. Unzip and **keep the folder** (Chrome loads from that path)
+2. Mac: double-click `Install (Mac).command` · Windows: `Install (Windows).bat`
+3. Turn on **Developer mode** → **Load unpacked** → select the `extension` folder
+4. Open [INA Grouper](https://inacbg.kemkes.go.id/inagrouper); use per-cluster copy or **Copy all** on the active tab
+5. Toolbar icon toggles copy controls **Off** / **On** (badge shows `OFF` when disabled)
+
+### Local dev (from this repo)
+
+1. Chrome → **Extensions** → enable **Developer mode**
+2. **Load unpacked** → select this repo’s `extension/` folder
 
 The extension rides your browser session — it never stores passwords or cookies.
 

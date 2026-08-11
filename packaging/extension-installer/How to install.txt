@@ -1,0 +1,35 @@
+iDRG PDC/AX Copier — install (Chrome / Edge)
+============================================
+
+Chrome no longer allows installing random .crx files. Use Load unpacked instead.
+
+Quick path
+----------
+1. Unzip this whole folder and keep it somewhere permanent
+   (do not delete it after install — Chrome loads from this path).
+
+2. Mac: double-click "Install (Mac).command"
+   Windows: double-click "Install (Windows).bat"
+
+3. Follow the on-screen steps:
+   - Turn ON Developer mode (top-right on the Extensions page)
+   - Click "Load unpacked"
+   - Select the "extension" folder inside this package
+     (the folder that contains manifest.json)
+
+4. Open https://inacbg.kemkes.go.id/inagrouper and use the copy controls.
+
+If Extensions did not open automatically: paste chrome://extensions into
+the address bar (the Mac installer also copies that URL to the clipboard).
+
+Manual path (if the helper scripts are blocked)
+-----------------------------------------------
+1. Open chrome://extensions (or edge://extensions)
+2. Enable Developer mode
+3. Load unpacked → choose the "extension" folder in this package
+
+Notes
+-----
+- Toolbar icon toggles copy controls On/Off (badge shows OFF when disabled).
+- After you move or rename this folder, Load unpacked again from the new path.
+- Updates: replace the files in "extension/", then click Reload on chrome://extensions.

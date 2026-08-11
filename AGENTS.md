@@ -40,6 +40,8 @@ public/
   js/app.js           # UI wiring (parse, copy, download, sample)
   js/parser.js        # Core TSV flatten (ES module) — source of truth for parse rules
   samples/            # Sample input/output TSV
+  downloads/
+    idrg-pdc-ax-copier.zip  # Shareable Load-unpacked installer (from pack script)
 extension/            # Chrome MV3 package for INA Grouper
   manifest.json
   background.js       # Action click → toggle enabled in chrome.storage
@@ -49,6 +51,11 @@ extension/            # Chrome MV3 package for INA Grouper
   shared/
     cluster.js        # Copied parsePdcCluster + flattened TSV helpers
   icons/
+packaging/
+  extension-installer/  # How to install.txt + Mac/Windows install helpers
+scripts/
+  update-extension-installer.sh  # Repack zip; optional --bump patch|minor|major or --version
+  pack-extension.sh              # Alias for repack-only
 mdc21.tsv             # Repo sample (mirrors public sample)
 mdc21_cleaned.tsv     # Expected cleaned output
 netlify.toml          # publish = public/
@@ -158,9 +165,16 @@ Clipboard is dual-format: `text/plain` TSV (for the web flattener / plain paste)
 npx --yes serve public
 # or
 python3 -m http.server 8080 --directory public
+
+# Shareable extension installer zip → public/downloads/idrg-pdc-ax-copier.zip
+./scripts/update-extension-installer.sh                 # repack only
+./scripts/update-extension-installer.sh --bump patch    # bump manifest version, then pack
+# (./scripts/pack-extension.sh is an alias for repack-only)
 ```
 
-Chrome extension: Chrome → Extensions → Load unpacked → select `extension/`.
+Chrome extension (dev): Chrome → Extensions → Load unpacked → select `extension/`.
+
+Private sharing: do **not** distribute `.crx` (Chrome requires store proof). Pack the zip above; recipients use `Install (Mac).command` / `Install (Windows).bat` or Load unpacked on the bundled `extension/` folder. Installer sources live in `packaging/extension-installer/`.
 
 ## Confidence / open questions
 

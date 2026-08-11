@@ -1,3 +1,10 @@
 # Optional: ignore local tooling noise
 .DS_Store
 node_modules/
+.pack-staging/
+
+# Chrome pack leftovers (sideload .crx is blocked; use scripts/pack-extension.sh)
+extension.crx
+extension.pem
+extension.zip
+check/
