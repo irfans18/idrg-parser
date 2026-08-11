@@ -37,4 +37,5 @@ td.idrg-header-cell > span[data-idrg-copy] {
   padding: 0 !important;
   line-height: 0;
   vertical-align: middle;
+  cursor: pointer !important;
 }

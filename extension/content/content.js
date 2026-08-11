@@ -43,17 +43,17 @@
     "width:22px;" +
     "height:22px;" +
     "border-radius:4px;" +
-    "cursor:pointer;" +
+    "cursor:pointer!important;" +
     "color:#1a3a4a;" +
     "background:#e8f0f4;" +
     "border:1px solid #9bb4c0;" +
     "}" +
-    "button:hover{background:#d4e6ee;}" +
+    "button:hover{background:#d4e6ee;cursor:pointer!important;}" +
     "button:focus-visible{outline:2px solid #2a6f8a;outline-offset:1px;}" +
     "button.idrg-copied{background:#c8e6c9;border-color:#6a9e6e;}" +
     "button.idrg-copy-all{background:#eef4e8;border-color:#9bb48a;}" +
     "button.idrg-copy-all:hover{background:#e0ebd6;}" +
-    "svg{width:14px;height:14px;display:block;}";
+    "svg{width:14px;height:14px;display:block;pointer-events:none;}";
 
   var COPY_ICON =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
@@ -64,6 +64,11 @@
   var COPY_ALL_ICON =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
     '<path fill="currentColor" d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/>' +
+    "</svg>";
+
+  var CHECK_ICON =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>' +
     "</svg>";
 
   function normalizeText(value) {
@@ -298,22 +303,38 @@
     });
   }
 
+  function setButtonTitle(btn, title) {
+    var host = btn.getRootNode() && btn.getRootNode().host;
+    btn.setAttribute("title", title);
+    btn.setAttribute("aria-label", title);
+    btn.setAttribute("data-idrg-title", title);
+    if (host) host.setAttribute("title", title);
+  }
+
   function flashButton(btn, message) {
+    var host = btn.getRootNode() && btn.getRootNode().host;
     var prevTitle =
       btn.getAttribute("data-idrg-title") || btn.getAttribute("title") || "";
+    var prevHtml = btn.innerHTML;
     btn.setAttribute("title", message);
     btn.setAttribute("aria-label", message);
+    if (host) host.setAttribute("title", message);
     btn.classList.add("idrg-copied");
+    btn.innerHTML = CHECK_ICON;
     setTimeout(function () {
       btn.setAttribute("title", prevTitle);
       btn.setAttribute("aria-label", prevTitle);
+      if (host) host.setAttribute("title", prevTitle);
       btn.classList.remove("idrg-copied");
+      btn.innerHTML = prevHtml;
     }, COPY_FLASH_MS);
   }
 
   function createShadowButton(options) {
     var host = document.createElement("span");
     host.setAttribute(options.attr, "1");
+    host.setAttribute("title", options.title);
+    host.style.cursor = "pointer";
 
     var shadow = host.attachShadow({ mode: "open" });
     var classAttr = options.buttonClass
@@ -345,10 +366,11 @@
     return host;
   }
 
-  function createCopyHost(headerTd) {
+  function createCopyHost(headerTd, clusterCode) {
+    var title = "Copy " + clusterCode;
     return createShadowButton({
       attr: "data-idrg-copy",
-      title: "Copy section",
+      title: title,
       icon: COPY_ICON,
       onClick: function (btn) {
         var cluster = IdrgCluster.parsePdcCluster(headerTextFromCell(headerTd));
@@ -362,13 +384,26 @@
 
         copyText(tsv)
           .then(function () {
-            flashButton(btn, "Copied " + leaves.length + " rows");
+            flashButton(btn, "Copied!");
           })
           .catch(function () {
             flashButton(btn, "Copy failed");
           });
       },
     });
+  }
+
+  function syncCopyHostTitle(host, clusterCode) {
+    var want = "Copy " + clusterCode;
+    var btn = host.shadowRoot && host.shadowRoot.querySelector("button");
+    if (!btn) {
+      host.setAttribute("title", want);
+      return;
+    }
+    var prev = btn.getAttribute("data-idrg-title") || "";
+    if (prev === want) return;
+    if (btn.classList.contains("idrg-copied")) return;
+    setButtonTitle(btn, want);
   }
 
   function createCopyAllHost(panel, title) {
@@ -429,9 +464,14 @@
   function placeCopyHostAfterTitle(headerTd, host) {
     var titleNode = findHeaderTitleTextNode(headerTd);
     if (!titleNode) {
-      headerTd.appendChild(host);
+      if (host.parentNode !== headerTd || headerTd.lastChild !== host) {
+        headerTd.appendChild(host);
+      }
       return;
     }
+    // Already immediately after the title — do not re-insert (avoids
+    // MutationObserver churn and cursor flicker on hover).
+    if (titleNode.nextSibling === host) return;
     if (titleNode.nextSibling) {
       headerTd.insertBefore(host, titleNode.nextSibling);
     } else {
@@ -457,10 +497,11 @@
     var existing = headerTd.querySelector('[data-idrg-copy="1"]');
     if (existing) {
       placeCopyHostAfterTitle(headerTd, existing);
+      syncCopyHostTitle(existing, cluster.code);
       return;
     }
 
-    placeCopyHostAfterTitle(headerTd, createCopyHost(headerTd));
+    placeCopyHostAfterTitle(headerTd, createCopyHost(headerTd, cluster.code));
   }
 
   function removeLegacyPanelToolbars() {
