@@ -1,0 +1,3 @@
+# Optional: ignore local tooling noise
+.DS_Store
+node_modules/

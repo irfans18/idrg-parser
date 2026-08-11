@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Flatten iDRG MDC PDC cluster TSV into cleaned procedure rows. Client-side, Netlify-ready."
+    />
+    <title>iDRG MDC Parser</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="top">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h10M4 17h14" />
+              <circle cx="18" cy="12" r="2.2" />
+            </svg>
+            iDRG · MDC flatten
+          </div>
+          <h1>MDC Parser</h1>
+          <p class="lede">
+            Paste raw PDC/ICD-9-CM TSV. Get flattened cluster rows ready to copy.
+          </p>
+        </div>
+
+        <div class="toolbar">
+          <button type="button" class="btn btn-ghost" id="sample-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19V5h10l6 6v8H4z" />
+              <path d="M14 5v6h6" />
+            </svg>
+            Load sample
+          </button>
+          <label class="btn file-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 16V4" />
+              <path d="M7 9l5-5 5 5" />
+              <path d="M4 20h16" />
+            </svg>
+            Upload .tsv
+            <input id="file-input" type="file" accept=".tsv,.txt,text/tab-separated-values,text/plain" />
+          </label>
+          <button type="button" class="btn btn-ghost" id="clear-btn">Clear</button>
+          <button type="button" class="btn" id="download-btn" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v12" />
+              <path d="M7 11l5 5 5-5" />
+              <path d="M4 20h16" />
+            </svg>
+            Download
+          </button>
+          <button type="button" class="btn btn-primary" id="copy-btn" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="12" rx="1" />
+              <path d="M4 16V4h12" />
+            </svg>
+            Copy output
+          </button>
+        </div>
+      </header>
+
+      <div class="meta-bar">
+        <ul class="stats" id="stats" aria-live="polite"></ul>
+        <span class="copy-status" id="copy-status" role="status"></span>
+      </div>
+
+      <section class="header-config" aria-label="Output column headers">
+        <div class="header-config-head">
+          <h2 class="panel-title">Output headers</h2>
+          <div class="header-config-actions">
+            <label class="opt-check" for="has-input-header" title="Skip the first input row as column names">
+              <input type="checkbox" id="has-input-header" checked />
+              <span>Input has header</span>
+            </label>
+            <label class="opt-check" for="include-ptd">
+              <input type="checkbox" id="include-ptd" />
+              <span>Include PTD</span>
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm" id="header-reset-btn">
+              Reset defaults
+            </button>
+          </div>
+        </div>
+        <div class="header-fields no-ptd" id="header-fields">
+          <label data-ptd-field hidden>
+            <span>1 · PTD</span>
+            <input
+              type="text"
+              data-header-index="0"
+              data-with-ptd-index="0"
+              value="PTD"
+              spellcheck="false"
+              autocomplete="off"
+              disabled
+            />
+          </label>
+          <label>
+            <span data-col-label data-with-ptd="2 · Cluster code" data-no-ptd="1 · Cluster code"
+              >1 · Cluster code</span
+            >
+            <input
+              type="text"
+              data-header-index="1"
+              data-with-ptd-index="1"
+              data-no-ptd-index="0"
+              value="Cluster_Code"
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </label>
+          <label>
+            <span data-col-label data-with-ptd="3 · Cluster desc" data-no-ptd="2 · Cluster desc"
+              >2 · Cluster desc</span
+            >
+            <input
+              type="text"
+              data-header-index="2"
+              data-with-ptd-index="2"
+              data-no-ptd-index="1"
+              value="Cluster_Description"
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </label>
+          <label>
+            <span data-col-label data-with-ptd="4 · ICD9CM code" data-no-ptd="3 · ICD9CM code"
+              >3 · ICD9CM code</span
+            >
+            <input
+              type="text"
+              data-header-index="3"
+              data-with-ptd-index="3"
+              data-no-ptd-index="2"
+              value="ICD9CM_Code"
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </label>
+          <label>
+            <span data-col-label data-with-ptd="5 · ICD9CM desc" data-no-ptd="4 · ICD9CM desc"
+              >4 · ICD9CM desc</span
+            >
+            <input
+              type="text"
+              data-header-index="4"
+              data-with-ptd-index="4"
+              data-no-ptd-index="3"
+              value="ICD9CM_Description"
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </label>
+        </div>
+      </section>
+
+      <section class="panels" aria-label="Input and output">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Input · raw TSV</h2>
+            <span class="panel-hint" id="input-hint">ICD9CM · ICD9CM_DESC</span>
+          </div>
+          <textarea
+            id="input"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="Paste TSV without PTD&#10;ICD9CM&#9;ICD9CM_DESC&#10;PDC P15KH Peripheral Angioplasty Proc.&#9;&#10;39.50&#9;Angioplasty..."
+          ></textarea>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Output · cleaned TSV</h2>
+            <span class="panel-hint">Ready to copy</span>
+          </div>
+          <textarea
+            id="output"
+            spellcheck="false"
+            autocomplete="off"
+            readonly
+            placeholder="Flattened rows appear here…"
+          ></textarea>
+        </div>
+      </section>
+
+      <aside class="warnings" id="warnings" aria-live="polite" hidden></aside>
+
+      <p class="foot">
+        Runs entirely in your browser — nothing is uploaded.
+        <kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> re-parse ·
+        <kbd>⌘/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copy output
+      </p>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

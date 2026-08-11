@@ -1,0 +1,12 @@
+PTD	ICD9CM	ICD9CM_DESC
+2	PDC P15KH Peripheral Angioplasty Proc.	
+2	39.50	Angioplasty or atherectomy of other non-coronary vessel(s)
+2	PDC P15KP Coronary Angioplasty Proc.	
+2	00.66	Percutaneous transluminal coronary angioplasty [PTCA] or coronary atherectomy
+2	36.09	Other removal of coronary artery obstruction
+2	PDC P15LA Blood Vessel Proc.	
+2	37.64	Removal of external heart assist system(s) or device(s)
+2	38.10	Endarterectomy, unspecified site
+2	38.13	Endarterectomy, upper limb vessels
+2	38.18	Endarterectomy, lower limb arteries
+2	38.30	Resection of vessel with anastomosis, unspecified site
