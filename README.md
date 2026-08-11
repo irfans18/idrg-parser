@@ -45,6 +45,7 @@ public/
     mdc21_cleaned.tsv
 extension/            # Chrome MV3: copy PDC/AX clusters from INA Grouper
   manifest.json
+  background.js       # Toolbar click on/off toggle
   content/
   shared/
   icons/
@@ -76,6 +77,7 @@ Copies PDC/AX clusters from the casemix workshop UI as flattened TSV (no PTD), r
 2. **Load unpacked** → select the repo’s `extension/` folder
 3. Log in to [INA Grouper](https://inacbg.kemkes.go.id/inagrouper) and open a PDC or AX tab
 4. Use **Copy section** on a cluster header, or **Copy all** next to the active tab title
+5. Click the extension icon in the toolbar to turn copy controls **Off** / **On** (badge shows `OFF` when disabled)
 
 The extension rides your browser session — it never stores passwords or cookies.
 

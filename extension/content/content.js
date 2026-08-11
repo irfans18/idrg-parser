@@ -19,7 +19,8 @@
   };
 
   var debounceTimer = null;
-  var observing = false;
+  var observer = null;
+  var enabled = true;
 
   var BUTTON_STYLE =
     "button{" +
@@ -682,7 +683,7 @@
   }
 
   function scanAndInject() {
-    if (typeof IdrgCluster === "undefined") return;
+    if (!enabled || typeof IdrgCluster === "undefined") return;
 
     injectActiveTabCopyAll();
 
@@ -697,7 +698,27 @@
     }
   }
 
+  function removeInjectedUi() {
+    removeLegacyPanelToolbars();
+    removeStaleTabActions(null);
+
+    var copyHosts = document.querySelectorAll(
+      '[data-idrg-copy="1"], [data-idrg-copy-all="1"]'
+    );
+    for (var i = 0; i < copyHosts.length; i++) {
+      copyHosts[i].remove();
+    }
+
+    var headerCells = document.querySelectorAll("td.idrg-header-cell");
+    for (var j = 0; j < headerCells.length; j++) {
+      unwrapHeaderLabel(headerCells[j]);
+      headerCells[j].classList.remove("idrg-header-cell");
+      removeLegacyCopyCells(headerCells[j].closest("tr"));
+    }
+  }
+
   function scheduleScan() {
+    if (!enabled) return;
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(function () {
       debounceTimer = null;
@@ -716,12 +737,23 @@
     return document.body;
   }
 
+  function stopObserver() {
+    if (debounceTimer) {
+      clearTimeout(debounceTimer);
+      debounceTimer = null;
+    }
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+  }
+
   function startObserver() {
-    if (observing) return;
+    if (observer || !enabled) return;
     var root = findObserveRoot();
     if (!root) return;
 
-    var observer = new MutationObserver(function () {
+    observer = new MutationObserver(function () {
       scheduleScan();
     });
     observer.observe(root, {
@@ -730,12 +762,36 @@
       attributes: true,
       attributeFilter: ["style", "class", "hidden"],
     });
-    observing = true;
+  }
+
+  function setEnabled(next) {
+    var on = next !== false;
+    if (on === enabled) {
+      if (on) {
+        scanAndInject();
+        startObserver();
+      }
+      return;
+    }
+    enabled = on;
+    if (enabled) {
+      scanAndInject();
+      startObserver();
+    } else {
+      stopObserver();
+      removeInjectedUi();
+    }
   }
 
   function init() {
-    scanAndInject();
-    startObserver();
+    chrome.storage.local.get({ enabled: true }, function (result) {
+      setEnabled(result.enabled !== false);
+    });
+
+    chrome.storage.onChanged.addListener(function (changes, area) {
+      if (area !== "local" || !changes.enabled) return;
+      setEnabled(changes.enabled.newValue !== false);
+    });
   }
 
   if (document.readyState === "loading") {

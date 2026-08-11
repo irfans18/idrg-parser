@@ -42,6 +42,7 @@ public/
   samples/            # Sample input/output TSV
 extension/            # Chrome MV3 package for INA Grouper
   manifest.json
+  background.js       # Action click → toggle enabled in chrome.storage
   content/
     content.js        # Scan headers, inject copy UI, MutationObserver, clipboard
     content.css       # Host flex rules for header cells
@@ -113,6 +114,7 @@ Structure (shared across those four tabs):
 ### Architecture
 
 - **Manifest V3** content script; inject after user is already logged in (session cookies stay in the browser — never store passwords).
+- Toolbar **action click toggles On/Off** (no popup). State lives in `chrome.storage.local` (`enabled`, default `true`); `background.js` updates the action badge/title (`OFF` when disabled). Content script listens for storage changes, tears down injected copy UI when off, and re-injects when on.
 - Confirmed `matches`:
 
   ```json
