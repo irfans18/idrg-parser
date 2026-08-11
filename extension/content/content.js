@@ -9,25 +9,13 @@
   var COPY_FLASH_MS = 1800;
 
   /**
-   * @type {Record<string, { copyAllTitle: string, tabLabel: string }>}
+   * @type {Record<string, { tabLabel: string }>}
    */
   var TAB_META = {
-    dvtab_1: {
-      copyAllTitle: "Copy all procedures",
-      tabLabel: "Procedures PDC",
-    },
-    dvtab_2: {
-      copyAllTitle: "Copy all diagnoses",
-      tabLabel: "Diagnosis AX",
-    },
-    dvtab_3: {
-      copyAllTitle: "Copy all procedures",
-      tabLabel: "Procedures AX",
-    },
-    dvtab_5: {
-      copyAllTitle: "Copy all diagnoses",
-      tabLabel: "Diagnosis PDC",
-    },
+    dvtab_1: { tabLabel: "Procedures PDC" },
+    dvtab_2: { tabLabel: "Diagnosis AX" },
+    dvtab_3: { tabLabel: "Procedures AX" },
+    dvtab_5: { tabLabel: "Diagnosis PDC" },
   };
 
   var debounceTimer = null;
@@ -608,7 +596,7 @@
       markTabHostInline(tabEl);
     }
 
-    ensureTabActionButton(action, activePanel, activeMeta.copyAllTitle);
+    ensureTabActionButton(action, activePanel, "Copy " + activeMeta.tabLabel);
   }
 
   function scanAndInject() {
