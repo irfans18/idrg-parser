@@ -130,11 +130,11 @@ Structure (shared across those four tabs):
 
 ### Copy payload
 
-MVP copies **flattened** TSV (no PTD), same columns as `DEFAULT_OUTPUT_HEADER_NO_PTD`:
+MVP copies **flattened** data (no PTD), same columns as `DEFAULT_OUTPUT_HEADER_NO_PTD`:
 
 `Cluster_Code | Cluster_Description | ICD9CM_Code | ICD9CM_Description`
 
-Leaf rows are any two-cell rows under a cluster header (not gated on `looksLikeIcd9CmCode`, so ICD-10 diagnosis codes work).
+Clipboard is dual-format: `text/plain` TSV (for the web flattener / plain paste) plus `text/html` table with **inline colors/backgrounds read from the INA Grouper source cells** (so Excel / Google Sheets paste can keep row colors). Leaf rows are any two-cell rows under a cluster header (not gated on `looksLikeIcd9CmCode`, so ICD-10 diagnosis codes work).
 
 **Never** commit or ask the user to paste passwords, session cookies, or JWTs.
 

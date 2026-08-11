@@ -81,6 +81,48 @@
     return IdrgCluster.isClusterHeaderText(headerTextFromCell(td));
   }
 
+  function isTransparentColor(value) {
+    if (!value || value === "transparent") return true;
+    var m = String(value)
+      .trim()
+      .match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i);
+    if (!m) return false;
+    if (m[4] == null) return false;
+    return parseFloat(m[4]) === 0;
+  }
+
+  /**
+   * Read font/background color from a source cell (incl. legacy <font color>).
+   * @param {Element|null} td
+   * @returns {{ color?: string, backgroundColor?: string }|null}
+   */
+  function readCellColorStyle(td) {
+    if (!td) return null;
+    var font = td.querySelector("font[color]");
+    var el = font || td;
+    var out = {};
+
+    if (font) {
+      var attr = (font.getAttribute("color") || "").trim();
+      if (attr) out.color = attr;
+    }
+
+    var cs = window.getComputedStyle(el);
+    if (!out.color && cs.color && !isTransparentColor(cs.color)) {
+      out.color = cs.color;
+    }
+    if (cs.backgroundColor && !isTransparentColor(cs.backgroundColor)) {
+      out.backgroundColor = cs.backgroundColor;
+    } else if (el !== td) {
+      var tdCs = window.getComputedStyle(td);
+      if (tdCs.backgroundColor && !isTransparentColor(tdCs.backgroundColor)) {
+        out.backgroundColor = tdCs.backgroundColor;
+      }
+    }
+
+    return Object.keys(out).length ? out : null;
+  }
+
   function collectLeaves(headerTr) {
     var leaves = [];
     var row = headerTr.nextElementSibling;
@@ -91,7 +133,12 @@
         var code = (cells[0].textContent || "").trim();
         var description = (cells[1].textContent || "").trim();
         if (code) {
-          leaves.push({ code: code, description: description });
+          leaves.push({
+            code: code,
+            description: description,
+            codeStyle: readCellColorStyle(cells[0]),
+            descriptionStyle: readCellColorStyle(cells[1]),
+          });
         }
       }
       row = row.nextElementSibling;
@@ -120,7 +167,11 @@
       if (!cluster) continue;
       var tr = td.closest("tr");
       if (!tr) continue;
-      items.push({ cluster: cluster, leaves: collectLeaves(tr) });
+      items.push({
+        cluster: cluster,
+        clusterStyle: readCellColorStyle(td),
+        leaves: collectLeaves(tr),
+      });
     }
     return items;
   }
@@ -265,30 +316,58 @@
     return true;
   }
 
-  function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text);
-    }
+  function copyViaExecCommand(tsv, html) {
     return new Promise(function (resolve, reject) {
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.left = "-9999px";
-      ta.style.top = "0";
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
+      function onCopy(event) {
+        try {
+          event.clipboardData.setData("text/plain", tsv);
+          if (html) event.clipboardData.setData("text/html", html);
+          event.preventDefault();
+        } catch (err) {
+          /* ignore — execCommand result still decides success */
+        }
+      }
+
+      document.addEventListener("copy", onCopy, true);
       try {
         var ok = document.execCommand("copy");
-        document.body.removeChild(ta);
+        document.removeEventListener("copy", onCopy, true);
         if (ok) resolve();
         else reject(new Error("execCommand copy failed"));
       } catch (err) {
-        document.body.removeChild(ta);
+        document.removeEventListener("copy", onCopy, true);
         reject(err);
       }
     });
+  }
+
+  /**
+   * Dual clipboard: plain TSV + HTML table (colors for Sheets/Excel).
+   * @param {string} tsv
+   * @param {string} html
+   * @returns {Promise<void>}
+   */
+  function copyTsvAndHtml(tsv, html) {
+    if (
+      navigator.clipboard &&
+      window.ClipboardItem &&
+      window.isSecureContext
+    ) {
+      try {
+        var payload = { "text/plain": new Blob([tsv], { type: "text/plain" }) };
+        if (html) {
+          payload["text/html"] = new Blob([html], { type: "text/html" });
+        }
+        return navigator.clipboard.write([new ClipboardItem(payload)]).catch(
+          function () {
+            return copyViaExecCommand(tsv, html);
+          }
+        );
+      } catch (err) {
+        return copyViaExecCommand(tsv, html);
+      }
+    }
+    return copyViaExecCommand(tsv, html);
   }
 
   function setButtonTitle(btn, title) {
@@ -368,9 +447,11 @@
         if (!headerTr) return;
 
         var leaves = collectLeaves(headerTr);
+        var clusterStyle = readCellColorStyle(headerTd);
         var tsv = IdrgCluster.toFlattenedTsv(cluster, leaves);
+        var html = IdrgCluster.toFlattenedHtml(cluster, leaves, clusterStyle);
 
-        copyText(tsv)
+        copyTsvAndHtml(tsv, html)
           .then(function () {
             flashButton(btn, "Copied!");
           })
@@ -407,8 +488,9 @@
           rowCount += items[i].leaves.length;
         }
         var tsv = IdrgCluster.toFlattenedTsvAll(items);
+        var html = IdrgCluster.toFlattenedHtmlAll(items);
 
-        copyText(tsv)
+        copyTsvAndHtml(tsv, html)
           .then(function () {
             flashButton(
               btn,
